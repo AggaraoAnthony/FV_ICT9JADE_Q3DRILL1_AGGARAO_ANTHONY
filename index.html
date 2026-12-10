@@ -1,11 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>FOR JOSE</title>
+  <style>
+    body {
+      background: url('https://static.vecteezy.com/system/resources/thumbnails/056/067/135/small/cheerful-celebration-blue-background-photo.jpg');
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+
+    #header{
+      text-align: center;
+      color: #1A1D46;
+      background-color: white;
+      width: 50%;
+      display: block;
+      margin: auto;
+      opacity: 0.7;
+      border-radius: 15px;
+      padding: 5px;
+      margin-top: 15px;
+    }
+
+    .card-body {
+      box-sizing: border-box;
+      background-color: rgb(90, 128, 218);
+      color: white;
+      opacity: 0.7;
+      height: 450px;
+      width: min(800px, calc(100% - 40px));
+      padding: 25px;
+      margin: 55px auto 0;
+      border-radius: 50px;
+      text-align: center;
+    }
+
+    #celebrate-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 20px 36px;
+      color: #1a1d46;
+      background: #ffe66d;
+      box-shadow: 0 7px 0 #e1b92f;
+      font: inherit;
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+      opacity: 1;
+    }
+
+    #celebrate-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 0 #e1b92f;
+    }
+
+    #celebrate-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #e1b92f;
+    }
+
+    #celebrate-button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 5px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+  </style>
 </head>
+
 <body>
-  
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <h1 id="header">SIR VERBA</h1>
+  <main class="card-body">
+    <h1 id="header1">HI SIR VERBA!</h1>
+    <p>Helloooo! I know that you aren't our teacher but I highly appreicate you being our second adviser nung grade 7, and math teacher during Grade 8. Those two years has been a really fun year for both me, and the people you have handeled because they really learned alot from you and many more. As said we love you sir verba and we hope to see you more years to come.</p>
+    <button id="celebrate-button" type="button">🎉 Celebrate! 🎉</button>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#confetti-canvas");
+    const context = canvas.getContext("2d");
+    const celebrateButton = document.querySelector("#celebrate-button");
+    const confettiColors = ["#ffe66d", "#ff6b8a", "#55d6be", "#ffffff", "#a78bfa"];
+    let confettiPieces = [];
+    let animationFrame;
+
+    function resizeCanvas() {
+      const pixelRatio = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * pixelRatio;
+      canvas.height = window.innerHeight * pixelRatio;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    function makeConfettiPiece(originX, originY) {
+      return {
+        x: originX,
+        y: originY,
+        width: Math.random() * 8 + 5,
+        height: Math.random() * 5 + 4,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        speedX: (Math.random() - 0.5) * 12,
+        speedY: Math.random() * -10 - 4,
+        rotation: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.2,
+        gravity: 0.22
+      };
+    }
+
+    function drawConfetti() {
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      confettiPieces = confettiPieces.filter(piece => piece.y < window.innerHeight + 20);
+      confettiPieces.forEach(piece => {
+        piece.x += piece.speedX;
+        piece.y += piece.speedY;
+        piece.speedY += piece.gravity;
+        piece.rotation += piece.spin;
+
+        context.save();
+        context.translate(piece.x, piece.y);
+        context.rotate(piece.rotation);
+        context.fillStyle = piece.color;
+        context.fillRect(-piece.width / 2, -piece.height / 2, piece.width, piece.height);
+        context.restore();
+      });
+
+      if (confettiPieces.length > 0) {
+        animationFrame = requestAnimationFrame(drawConfetti);
+      } else {
+        context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        animationFrame = null;
+      }
+    }
+
+    celebrateButton.addEventListener("click", () => {
+      const buttonBounds = celebrateButton.getBoundingClientRect();
+      const originX = buttonBounds.left + buttonBounds.width / 2;
+      const originY = buttonBounds.top + buttonBounds.height / 2;
+
+      for (let i = 0; i < 140; i += 1) {
+        confettiPieces.push(makeConfettiPiece(originX, originY));
+      }
+
+      if (!animationFrame) {
+        animationFrame = requestAnimationFrame(drawConfetti);
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+  </script>
 </body>
+
 </html>
